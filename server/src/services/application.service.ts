@@ -39,3 +39,13 @@ export const applyForJobService = async (
 
   return application;
 };
+
+export const getMyApplicationsService = async (candidateId: string) => {
+  const applications = await Application.find({
+    candidate: candidateId,
+  })
+    .populate("job")
+    .sort({ appliedAt: -1 });
+
+  return applications;
+};

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { applyForJobService } from "../services/application.service.js";
+import { applyForJobService, getMyApplicationsService } from "../services/application.service.js";
 import AppError from "../utils/AppError.js";
 
 export const applyForJob = async (
@@ -30,6 +30,30 @@ export const applyForJob = async (
       success: true,
       message: "Application submitted successfully",
       data: application,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyApplications = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const candidateId = req.user?.userId;
+
+    if (!candidateId) {
+      throw new AppError("Authentication required", 401);
+    }
+
+    const applications = await getMyApplicationsService(candidateId);
+
+    res.status(200).json({
+      success: true,
+      count: applications.length,
+      data: applications,
     });
   } catch (error) {
     next(error);
