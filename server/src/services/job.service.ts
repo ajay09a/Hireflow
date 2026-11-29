@@ -30,12 +30,27 @@ export const createJobService = async (
   return job;
 };
 
-export const getAllJobsService = async () => {
-  const jobs = await Job.find({ status: "open" })
-    .populate("recruiter", "name email")
-    .sort({ createdAt: -1 });
+export const getAllJobsService = async (
+    page: number,
+    limit: number
+) => {
+    const skip = (page - 1) * limit;
+    const [jobs, totalJobs] = await Promise.all([
+        Job.find({ status: "open" })
+        .populate("recruiter", "name email")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
 
-  return jobs;
+        Job.countDocuments({ status: "open" }),
+    ]);
+
+    return {
+        jobs,
+        totalJobs,
+        currentPage: page,
+        totalPages: Math.ceil(totalJobs / limit),
+    };
 };
 
 export const getJobByIdService = async (jobId: string) => {

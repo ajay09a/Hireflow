@@ -47,12 +47,21 @@ export const getAllJobs = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const jobs = await getAllJobsService();
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(
+      50,
+      Math.max(1, Number(req.query.limit) || 10)
+    );
+
+    const result = await getAllJobsService(page, limit);
 
     res.status(200).json({
       success: true,
-      count: jobs.length,
-      data: jobs,
+      count: result.jobs.length,
+      totalJobs: result.totalJobs,
+      currentPage: result.currentPage,
+      totalPages: result.totalPages,
+      data: result.jobs,
     });
   } catch (error) {
     next(error);
