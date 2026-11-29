@@ -105,14 +105,14 @@ export const updateJobService = async (
   jobId: string,
   recruiterId: string,
   data: Partial<{
-    title: string;
-    description: string;
-    company: string;
-    location: string;
-    employmentType: "full-time" | "part-time" | "internship" | "contract";
-    salary: string;
-    skills: string[];
-    status: "open" | "closed";
+    title: string | undefined;
+    description: string | undefined;
+    company: string | undefined;
+    location: string | undefined;
+    employmentType: IJob["employmentType"] | undefined;
+    salary: string | undefined;
+    skills: string[] | undefined;
+    status: IJob["status"] | undefined;
   }>
 ) => {
   const job = await Job.findOneAndUpdate(

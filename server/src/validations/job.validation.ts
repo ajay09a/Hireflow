@@ -31,3 +31,9 @@ export const getJobsSchema = z.object({
     "contract",
   ]).optional(),
 });
+
+export const updateJobSchema = createJobSchema
+  .partial()
+  .extend({
+    status: z.enum(["open", "closed"]).optional(),
+  });

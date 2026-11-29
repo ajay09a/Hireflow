@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { applyForJobService, getMyApplicationsService, getJobApplicantsService, updateApplicationStatusService } from "../services/application.service.js";
 import AppError from "../utils/AppError.js";
 import { updateApplicationStatusSchema } from "../validations/application.validation.js";
+import validateId from "../utils/validateId.js";
 
 export const applyForJob = async (
   req: Request,
@@ -19,6 +20,7 @@ export const applyForJob = async (
     if (typeof jobId !== "string") {
       throw new AppError("Invalid job ID", 400);
     }
+    validateId(jobId);
 
     const { resume, coverLetter } = req.body;
 
@@ -77,6 +79,7 @@ export const getJobApplicants = async (
     if (typeof jobId !== "string") {
       throw new AppError("Invalid job ID", 400);
     }
+    validateId(jobId);
 
     const applications = await getJobApplicantsService(
       jobId,
@@ -113,6 +116,8 @@ export const updateApplicationStatus = async (
     ) {
       throw new AppError("Invalid IDs", 400);
     }
+    validateId(jobId);
+    validateId(applicationId);
 
     const validatedData = updateApplicationStatusSchema.safeParse(req.body);
 

@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import { createJobService, getAllJobsService, getJobByIdService, updateJobService, deleteJobService } from "../services/job.service.js";
-import { createJobSchema, getJobsSchema } from "../validations/job.validation.js";
+import { createJobSchema, getJobsSchema, updateJobSchema } from "../validations/job.validation.js";
 import AppError from "../utils/AppError.js";
+import validateId from "../utils/validateId.js";
 
 export const createJob = async (
   req: Request,
@@ -91,6 +92,7 @@ export const getJobById = async (
     if (typeof id !== "string") {
     throw new AppError("Invalid job ID", 400);
     }
+    validateId(id);
 
     const job = await getJobByIdService(id);
 
@@ -114,6 +116,7 @@ export const updateJob = async (
     if (typeof id !== "string") {
       throw new AppError("Invalid job ID", 400);
     }
+    validateId(id);
 
     const recruiterId = req.user?.userId;
 
@@ -121,7 +124,18 @@ export const updateJob = async (
       throw new AppError("Authentication required", 401);
     }
 
-    const job = await updateJobService(id, recruiterId, req.body);
+    const validatedData = updateJobSchema.safeParse(req.body);
+
+    if (!validatedData.success) {
+        res.status(400).json({
+            success: false,
+            message: "Validation failed",
+            errors: validatedData.error.issues,
+        });
+        return;
+    }
+
+    const job = await updateJobService(id, recruiterId, validatedData.data);
 
     res.status(200).json({
       success: true,
@@ -144,6 +158,7 @@ export const deleteJob = async (
     if (typeof id !== "string") {
       throw new AppError("Invalid job ID", 400);
     }
+    validateId(id);
 
     const recruiterId = req.user?.userId;
 
