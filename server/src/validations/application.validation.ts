@@ -8,3 +8,8 @@ export const updateApplicationStatusSchema = z.object({
     "hired",
   ]),
 });
+
+export const applyForJobSchema = z.object({
+  resume: z.url().optional(),
+  coverLetter: z.string().trim().max(2000).optional(),
+});

@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { applyForJobService, getMyApplicationsService, getJobApplicantsService, updateApplicationStatusService } from "../services/application.service.js";
 import AppError from "../utils/AppError.js";
-import { updateApplicationStatusSchema } from "../validations/application.validation.js";
+import { applyForJobSchema, updateApplicationStatusSchema } from "../validations/application.validation.js";
 import validateId from "../utils/validateId.js";
 
 export const applyForJob = async (
@@ -22,12 +22,22 @@ export const applyForJob = async (
     }
     validateId(jobId);
 
-    const { resume, coverLetter } = req.body;
+    const validatedData = applyForJobSchema.safeParse(req.body);
 
-    const application = await applyForJobService(candidateId, jobId, {
-      resume,
-      coverLetter,
-    });
+    if (!validatedData.success) {
+        res.status(400).json({
+            success: false,
+            message: "Validation failed",
+            errors: validatedData.error.issues,
+        });
+        return;
+    }
+
+    const application = await applyForJobService(
+        candidateId,
+        jobId,
+        validatedData.data
+    );
 
     res.status(201).json({
       success: true,

@@ -21,7 +21,11 @@ const errorHandler = (
 
   const message = isDuplicateKeyError
     ? "A record with these details already exists"
-    : err.message || "Internal Server Error";
+    : err instanceof AppError
+      ? err.message
+      : process.env.NODE_ENV === "production"
+        ? "Internal Server Error"
+        : err.message || "Internal Server Error";
 
   res.status(statusCode).json({
     success: false,
