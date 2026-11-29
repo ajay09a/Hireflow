@@ -49,3 +49,51 @@ export const getMyApplicationsService = async (candidateId: string) => {
 
   return applications;
 };
+
+export const getJobApplicantsService = async (
+  jobId: string,
+  recruiterId: string
+) => {
+  const job = await Job.findOne({
+    _id: jobId,
+    recruiter: recruiterId,
+  });
+
+  if (!job) {
+    throw new AppError("Job not found or you are not authorized", 404);
+  }
+
+  const applications = await Application.find({ job: jobId })
+    .populate("candidate", "name email")
+    .sort({ appliedAt: -1 });
+
+  return applications;
+};
+
+export const updateApplicationStatusService = async (
+  applicationId: string,
+  jobId: string,
+  recruiterId: string,
+  status: "reviewing" | "shortlisted" | "rejected" | "hired"
+) => {
+  const job = await Job.findOne({
+    _id: jobId,
+    recruiter: recruiterId,
+  });
+
+  if (!job) {
+    throw new AppError("Job not found or you are not authorized", 404);
+  }
+
+  const application = await Application.findOneAndUpdate(
+    { _id: applicationId, job: jobId },
+    { status },
+    { new: true, runValidators: true }
+  );
+
+  if (!application) {
+    throw new AppError("Application not found", 404);
+  }
+
+  return application;
+};

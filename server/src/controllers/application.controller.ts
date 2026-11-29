@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
-import { applyForJobService, getMyApplicationsService } from "../services/application.service.js";
+import { applyForJobService, getMyApplicationsService, getJobApplicantsService, updateApplicationStatusService } from "../services/application.service.js";
 import AppError from "../utils/AppError.js";
+import { updateApplicationStatusSchema } from "../validations/application.validation.js";
 
 export const applyForJob = async (
   req: Request,
@@ -54,6 +55,89 @@ export const getMyApplications = async (
       success: true,
       count: applications.length,
       data: applications,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getJobApplicants = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const recruiterId = req.user?.userId;
+    const jobId = req.params.id;
+
+    if (!recruiterId) {
+      throw new AppError("Authentication required", 401);
+    }
+
+    if (typeof jobId !== "string") {
+      throw new AppError("Invalid job ID", 400);
+    }
+
+    const applications = await getJobApplicantsService(
+      jobId,
+      recruiterId
+    );
+
+    res.status(200).json({
+      success: true,
+      count: applications.length,
+      data: applications,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateApplicationStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const recruiterId = req.user?.userId;
+    const jobId = req.params.jobId;
+    const applicationId = req.params.applicationId;
+
+    if (!recruiterId) {
+      throw new AppError("Authentication required", 401);
+    }
+
+    if (
+      typeof jobId !== "string" ||
+      typeof applicationId !== "string"
+    ) {
+      throw new AppError("Invalid IDs", 400);
+    }
+
+    const validatedData = updateApplicationStatusSchema.safeParse(req.body);
+
+    if (!validatedData.success) {
+    res.status(400).json({
+        success: false,
+        message: "Invalid application status",
+        errors: validatedData.error.issues,
+    });
+    return;
+    }
+
+    const { status } = validatedData.data;
+
+    const application = await updateApplicationStatusService(
+      applicationId,
+      jobId,
+      recruiterId,
+      status
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Application status updated successfully",
+      data: application,
     });
   } catch (error) {
     next(error);
