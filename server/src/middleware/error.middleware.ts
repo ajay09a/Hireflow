@@ -9,11 +9,23 @@ const errorHandler = (
 ) => {
   console.error(err.stack);
 
-  const statusCode = err instanceof AppError ? err.statusCode : 500;
+  const mongoError = err as Error & { code?: number };
+
+  const isDuplicateKeyError = mongoError.code === 11000;
+
+  const statusCode = err instanceof AppError
+    ? err.statusCode
+    : isDuplicateKeyError
+      ? 409
+      : 500;
+
+  const message = isDuplicateKeyError
+    ? "A record with these details already exists"
+    : err.message || "Internal Server Error";
 
   res.status(statusCode).json({
     success: false,
-    message: err.message || "Internal Server Error",
+    message,
   });
 };
 

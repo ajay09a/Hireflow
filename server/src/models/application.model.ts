@@ -44,6 +44,11 @@ const applicationSchema = new Schema<IApplication>(
   }
 );
 
+applicationSchema.index(
+  { candidate: 1, job: 1 },
+  { unique: true }
+);
+
 const Application = mongoose.model<IApplication>(
   "Application",
   applicationSchema
