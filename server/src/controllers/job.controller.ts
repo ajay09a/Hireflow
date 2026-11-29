@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { createJobService, getAllJobsService, getJobByIdService, updateJobService, deleteJobService } from "../services/job.service.js";
-import { createJobSchema } from "../validations/job.validation.js";
+import { createJobSchema, getJobsSchema } from "../validations/job.validation.js";
 import AppError from "../utils/AppError.js";
 
 export const createJob = async (
@@ -47,13 +47,25 @@ export const getAllJobs = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const page = Math.max(1, Number(req.query.page) || 1);
-    const limit = Math.min(
-      50,
-      Math.max(1, Number(req.query.limit) || 10)
-    );
+    const validatedData = getJobsSchema.safeParse(req.query);
 
-    const result = await getAllJobsService(page, limit);
+    if (!validatedData.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid query parameters",
+        errors: validatedData.error.issues,
+      });
+      return;
+    }
+
+    const { page, limit, search, location, employmentType } =
+      validatedData.data;
+
+    const result = await getAllJobsService(page, limit, {
+      ...(search !== undefined && { search }),
+      ...(location !== undefined && { location }),
+      ...(employmentType !== undefined && { employmentType }),
+    });
 
     res.status(200).json({
       success: true,

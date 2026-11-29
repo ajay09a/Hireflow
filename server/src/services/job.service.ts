@@ -1,4 +1,4 @@
-import Job from "../models/job.model.js";
+import Job, { IJob } from "../models/job.model.js";
 import mongoose from "mongoose";
 import AppError from "../utils/AppError.js";
 
@@ -30,19 +30,54 @@ export const createJobService = async (
   return job;
 };
 
+interface JobFilters {
+  search?: string;
+  location?: string;
+  employmentType?: IJob["employmentType"];
+}
+
+const escapeRegex = (value: string): string => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
 export const getAllJobsService = async (
     page: number,
-    limit: number
+    limit: number,
+    filters: JobFilters = {}
 ) => {
     const skip = (page - 1) * limit;
+
+    const query: mongoose.QueryFilter<IJob> = {
+        status: "open",
+    };
+
+    if (filters.search) {
+        const search = escapeRegex(filters.search);
+        query.$or = [
+            { title: { $regex: search, $options: "i" } },
+            { company: { $regex: search, $options: "i" } },
+        ];
+    }
+
+    if (filters.location) {
+        query.location = {
+            $regex: escapeRegex(filters.location),
+            $options: "i",
+        };
+    }
+
+    if (filters.employmentType) {
+        query.employmentType = filters.employmentType;
+    }
+
     const [jobs, totalJobs] = await Promise.all([
-        Job.find({ status: "open" })
+        Job.find(query)
         .populate("recruiter", "name email")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit),
 
-        Job.countDocuments({ status: "open" }),
+        Job.countDocuments(query)
     ]);
 
     return {
