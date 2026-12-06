@@ -3,14 +3,16 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { getProfile } from "@/services/user.service";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const { login, user, isAuthenticated } = useAuth();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const router = useRouter();
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -19,9 +21,12 @@ export default function LoginPage() {
     setError("");
 
     try {
-        await login({ email, password });
-        const profile = await getProfile();
-        console.log("user profile", profile);
+        const loggedInUser = await login({ email, password });
+        if (loggedInUser.role === "recruiter") {
+            router.replace("/recruiter/dashboard");
+        } else {
+            router.replace("/candidate/dashboard");
+        }
     } catch (error) {
         setError(
         error instanceof Error ? error.message : "Login failed"
@@ -38,11 +43,6 @@ export default function LoginPage() {
         <h1 className="mb-6 text-center text-2xl font-bold text-gray-900">
           Login to HireFlow
         </h1>
-        {isAuthenticated && (
-            <p className="mb-4 text-center text-green-600">
-                Welcome, {user?.name}!
-            </p>
-            )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

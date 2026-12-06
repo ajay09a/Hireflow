@@ -22,7 +22,7 @@ export const AuthProvider = ({
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const login = async (data: LoginInput): Promise<void> => {
+  const login = async (data: LoginInput): Promise<User> => {
     setIsLoading(true);
 
     try {
@@ -32,6 +32,7 @@ export const AuthProvider = ({
       setAccessToken(token);
 
       setUser(userData);
+      return userData;
     } finally {
       setIsLoading(false);
     }
