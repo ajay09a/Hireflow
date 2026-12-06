@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { login } from "@/services/auth.service";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function LoginPage() {
+  const { login, user, isAuthenticated } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -35,6 +36,11 @@ export default function LoginPage() {
         <h1 className="mb-6 text-center text-2xl font-bold text-gray-900">
           Login to HireFlow
         </h1>
+        {isAuthenticated && (
+            <p className="mb-4 text-center text-green-600">
+                Welcome, {user?.name}!
+            </p>
+            )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
