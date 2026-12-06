@@ -8,6 +8,7 @@ import type {
   LoginInput,
 } from "@/types/auth.types";
 import { login as loginRequest } from "@/services/auth.service";
+import { setAccessToken, clearAccessToken } from "@/lib/token";
 
 export const AuthContext = createContext<AuthContextType | undefined>(
   undefined
@@ -28,6 +29,8 @@ export const AuthProvider = ({
       const response = await loginRequest(data);
       const { token, ...userData } = response.data;
 
+      setAccessToken(token);
+
       setUser(userData);
     } finally {
       setIsLoading(false);
@@ -35,6 +38,7 @@ export const AuthProvider = ({
   };
 
   const logout = () => {
+    clearAccessToken();
     setUser(null);
   };
 

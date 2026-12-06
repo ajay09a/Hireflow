@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { getProfile } from "@/services/user.service";
 
 export default function LoginPage() {
   const { login, user, isAuthenticated } = useAuth();
@@ -19,7 +20,8 @@ export default function LoginPage() {
 
     try {
         await login({ email, password });
-        console.log("Login successful");
+        const profile = await getProfile();
+        console.log("user profile", profile);
     } catch (error) {
         setError(
         error instanceof Error ? error.message : "Login failed"
