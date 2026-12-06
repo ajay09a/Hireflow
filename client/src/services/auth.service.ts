@@ -1,0 +1,34 @@
+import { apiRequest } from "@/lib/api";
+import type {
+  User,
+  LoginInput,
+  RegisterInput,
+} from "@/types/auth.types";
+
+interface LoginResponse {
+  success: boolean;
+  message: string;
+  data: User & {
+    token: string;
+  };
+}
+
+interface RegisterResponse {
+  success: boolean;
+  message: string;
+  data: User;
+}
+
+export const login = (data: LoginInput) => {
+  return apiRequest<LoginResponse>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+};
+
+export const register = (data: RegisterInput) => {
+  return apiRequest<RegisterResponse>("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+};
