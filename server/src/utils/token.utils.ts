@@ -13,7 +13,7 @@ const generateToken = (payload: TokenPayload): string => {
   }
 
   return jwt.sign(payload, secret, {
-    expiresIn: "1d",
+    expiresIn: "15m",
   });
 };
 

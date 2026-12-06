@@ -11,6 +11,7 @@ import helmet from "helmet";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
 import AppError from "./utils/AppError.js";
+import cookieParser from "cookie-parser";
 
 
 const app = express();
@@ -24,6 +25,7 @@ app.use(
 );
 
 app.use(express.json({ limit: "10kb" }));
+app.use(cookieParser());
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
