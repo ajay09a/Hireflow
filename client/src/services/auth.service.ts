@@ -32,3 +32,9 @@ export const register = (data: RegisterInput) => {
     body: JSON.stringify(data),
   });
 };
+
+export const refreshSession = () => {
+  return apiRequest<LoginResponse>("/auth/refresh", {
+    method: "POST",
+  });
+};
