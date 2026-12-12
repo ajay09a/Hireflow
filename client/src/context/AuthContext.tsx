@@ -7,7 +7,7 @@ import type {
   User,
   LoginInput,
 } from "@/types/auth.types";
-import { login as loginRequest, refreshSession } from "@/services/auth.service";
+import { login as loginRequest, refreshSession, logout as logoutRequest } from "@/services/auth.service";
 import { setAccessToken, clearAccessToken } from "@/lib/token";
 
 export const AuthContext = createContext<AuthContextType | undefined>(
@@ -64,6 +64,25 @@ export const AuthProvider = ({
     };
   }, []);
 
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      clearAccessToken();
+      setUser(null);
+    };
+
+    window.addEventListener(
+      "auth:session-expired",
+      handleSessionExpired
+    );
+
+    return () => {
+      window.removeEventListener(
+        "auth:session-expired",
+        handleSessionExpired
+      );
+    };
+  }, []);
+
   const login = async (data: LoginInput): Promise<User> => {
     setIsLoading(true);
 
@@ -80,7 +99,9 @@ export const AuthProvider = ({
     }
   };
 
-  const logout = () => {
+  const logout = async(): Promise<void> => {
+    await logoutRequest();
+
     clearAccessToken();
     setUser(null);
   };

@@ -38,3 +38,12 @@ export const refreshSession = () => {
     method: "POST",
   });
 };
+
+export const logout = () => {
+  return apiRequest<{
+    success: boolean;
+    message: string;
+  }>("/auth/logout", {
+    method: "POST",
+  });
+};
