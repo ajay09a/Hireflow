@@ -7,7 +7,9 @@ const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  console.error(err.stack);
+  if (!(err instanceof AppError) || err.statusCode >= 500) {
+    console.error(err.stack);
+  }
 
   const mongoError = err as Error & { code?: number };
 

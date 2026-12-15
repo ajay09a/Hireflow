@@ -88,7 +88,7 @@ export const updateApplicationStatusService = async (
   const application = await Application.findOneAndUpdate(
     { _id: applicationId, job: jobId },
     { status },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   if (!application) {

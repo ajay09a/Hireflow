@@ -129,7 +129,7 @@ export const refreshTokenService = async (
     {
       tokenHash: hashRefreshToken(newRefreshToken),
     },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!updatedSession) {

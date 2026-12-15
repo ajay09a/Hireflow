@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { createJobService, getAllJobsService, getJobByIdService, updateJobService, deleteJobService } from "../services/job.service.js";
+import { createJobService, getAllJobsService, getJobByIdService, updateJobService, deleteJobService, getMyJobs } from "../services/job.service.js";
 import { createJobSchema, getJobsSchema, updateJobSchema } from "../validations/job.validation.js";
 import AppError from "../utils/AppError.js";
 import validateId from "../utils/validateId.js";
@@ -171,6 +171,24 @@ export const deleteJob = async (
     res.status(200).json({
       success: true,
       message: "Job closed successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyJobsController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const jobs = await getMyJobs(req.user!.userId);
+
+    res.status(200).json({
+      success: true,
+      count: jobs.length,
+      data: jobs,
     });
   } catch (error) {
     next(error);

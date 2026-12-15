@@ -122,7 +122,7 @@ export const updateJobService = async (
     },
     data,
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }
   );
@@ -147,7 +147,7 @@ export const deleteJobService = async (
       status: "closed",
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 
@@ -159,4 +159,9 @@ export const deleteJobService = async (
   }
 
   return job;
+};
+
+export const getMyJobs = async (recruiterId: string) => {
+  return Job.find({ recruiter: recruiterId })
+    .sort({ createdAt: -1 });
 };
