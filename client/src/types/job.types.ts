@@ -39,3 +39,17 @@ export interface JobsResponse {
   totalPages: number;
   data: Job[];
 }
+
+export interface RecruiterJob extends Omit<Job, "recruiter"> {
+  recruiter: string;
+}
+
+export interface CreateJobInput {
+  title: string;
+  description: string;
+  company: string;
+  location: string;
+  employmentType: EmploymentType;
+  salary?: string;
+  skills?: string[];
+}

@@ -3,6 +3,8 @@ import type {
   Job,
   JobFilters,
   JobsResponse,
+  RecruiterJob,
+  CreateJobInput,
 } from "@/types/job.types";
 
 export const getJobs = (filters: JobFilters = {}) => {
@@ -34,4 +36,58 @@ export const getJobById = (id: string) => {
   return apiRequest<{ success: boolean; data: Job }>(
     `/jobs/${id}`
   );
+};
+
+export const getMyJobs = () => {
+  return apiRequest<{
+    success: boolean;
+    count: number;
+    data: RecruiterJob[];
+  }>("/jobs/my");
+};
+
+export const createJob = (data: CreateJobInput) => {
+  return apiRequest<{
+    success: boolean;
+    message: string;
+    data: RecruiterJob;
+  }>("/jobs", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+};
+
+export const getMyJobById = (id: string) => {
+  return apiRequest<{
+    success: boolean;
+    data: RecruiterJob;
+  }>(`/jobs/my/${id}`);
+};
+
+export const updateJob = (
+  id: string,
+  data: Partial<CreateJobInput>
+) => {
+  return apiRequest<{
+    success: boolean;
+    message: string;
+    data: RecruiterJob;
+  }>(`/jobs/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+};
+
+export const updateJobStatus = (
+  id: string,
+  status: "open" | "closed"
+) => {
+  return apiRequest<{
+    success: boolean;
+    message: string;
+    data: RecruiterJob;
+  }>(`/jobs/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ status }),
+  });
 };
