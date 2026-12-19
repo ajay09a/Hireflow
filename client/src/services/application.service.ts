@@ -3,6 +3,8 @@ import type {
   Application,
   ApplyJobInput,
   MyApplication,
+  JobApplicant,
+  UpdateApplicationStatus,
 } from "@/types/application.types";
 
 export const applyForJob = (
@@ -24,4 +26,29 @@ export const getMyApplications = () => {
     success: boolean;
     data: MyApplication[];
   }>("/applications/my");
+};
+
+export const getJobApplicants = (jobId: string) => {
+  return apiRequest<{
+    success: boolean;
+    data: JobApplicant[];
+  }>(`/applications/jobs/${jobId}/applicants`);
+};
+
+export const updateApplicationStatus = (
+  jobId: string,
+  applicationId: string,
+  status: UpdateApplicationStatus
+) => {
+  return apiRequest<{
+    success: boolean;
+    message: string;
+    data: Application;
+  }>(
+    `/applications/jobs/${jobId}/applications/${applicationId}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }
+  );
 };

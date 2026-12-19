@@ -27,3 +27,16 @@ export interface Application {
 export interface MyApplication extends Omit<Application, "job"> {
   job: Job | null;
 }
+
+export interface JobApplicant extends Omit<Application, "candidate"> {
+  candidate: {
+    _id: string;
+    name: string;
+    email: string;
+  } | null;
+}
+
+export type UpdateApplicationStatus = Exclude<
+  ApplicationStatus,
+  "applied"
+>;
