@@ -1,7 +1,7 @@
 import { Router } from "express";
 import protect from "../middleware/auth.middleware.js";
 import restrictTo from "../middleware/role.middleware.js";
-import { applyForJob, getMyApplications, getJobApplicants, updateApplicationStatus } from "../controllers/application.controller.js";
+import { applyForJob, getMyApplications, getJobApplicants, updateApplicationStatus, getApplicationByJobController } from "../controllers/application.controller.js";
 
 const router = Router();
 
@@ -31,6 +31,13 @@ router.patch(
   protect,
   restrictTo("recruiter"),
   updateApplicationStatus
+);
+
+router.get(
+  "/jobs/:id/status",
+  protect,
+  restrictTo("candidate"),
+  getApplicationByJobController
 );
 
 export default router;

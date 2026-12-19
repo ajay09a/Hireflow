@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { applyForJobService, getMyApplicationsService, getJobApplicantsService, updateApplicationStatusService } from "../services/application.service.js";
+import { applyForJobService, getMyApplicationsService, getJobApplicantsService, updateApplicationStatusService, getApplicationByJobService } from "../services/application.service.js";
 import AppError from "../utils/AppError.js";
 import { applyForJobSchema, updateApplicationStatusSchema } from "../validations/application.validation.js";
 import validateId from "../utils/validateId.js";
@@ -152,6 +152,41 @@ export const updateApplicationStatus = async (
     res.status(200).json({
       success: true,
       message: "Application status updated successfully",
+      data: application,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getApplicationByJobController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = req.params.id;
+
+    if (typeof id !== "string") {
+      throw new AppError("Invalid job ID", 400);
+    }
+
+    validateId(id);
+
+    const candidateId = req.user?.userId;
+
+    if (!candidateId) {
+      throw new AppError("Authentication required", 401);
+    }
+
+    const application = await getApplicationByJobService(
+      id,
+      candidateId
+    );
+
+    res.status(200).json({
+      success: true,
+      hasApplied: application !== null,
       data: application,
     });
   } catch (error) {

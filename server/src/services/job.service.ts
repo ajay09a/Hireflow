@@ -165,3 +165,19 @@ export const getMyJobs = async (recruiterId: string) => {
   return Job.find({ recruiter: recruiterId })
     .sort({ createdAt: -1 });
 };
+
+export const getMyJobById = async (
+  jobId: string,
+  recruiterId: string
+) => {
+  const job = await Job.findOne({
+    _id: jobId,
+    recruiter: recruiterId,
+  });
+
+  if (!job) {
+    throw new AppError("Job not found", 404);
+  }
+
+  return job;
+};

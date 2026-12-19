@@ -97,3 +97,13 @@ export const updateApplicationStatusService = async (
 
   return application;
 };
+
+export const getApplicationByJobService = async (
+  jobId: string,
+  candidateId: string
+) => {
+  return Application.findOne({
+    job: jobId,
+    candidate: candidateId,
+  }).select("_id status appliedAt");
+};

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { createJobService, getAllJobsService, getJobByIdService, updateJobService, deleteJobService, getMyJobs } from "../services/job.service.js";
+import { createJobService, getAllJobsService, getJobByIdService, updateJobService, deleteJobService, getMyJobs, getMyJobById } from "../services/job.service.js";
 import { createJobSchema, getJobsSchema, updateJobSchema } from "../validations/job.validation.js";
 import AppError from "../utils/AppError.js";
 import validateId from "../utils/validateId.js";
@@ -189,6 +189,37 @@ export const getMyJobsController = async (
       success: true,
       count: jobs.length,
       data: jobs,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyJobByIdController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = req.params.id;
+
+    if (typeof id !== "string") {
+      throw new AppError("Invalid job ID", 400);
+    }
+
+    validateId(id);
+
+    const recruiterId = req.user?.userId;
+
+    if (!recruiterId) {
+      throw new AppError("Authentication required", 401);
+    }
+
+    const job = await getMyJobById(id, recruiterId);
+
+    res.status(200).json({
+      success: true,
+      data: job,
     });
   } catch (error) {
     next(error);
