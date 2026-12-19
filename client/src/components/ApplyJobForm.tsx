@@ -6,9 +6,10 @@ import { applyForJob } from "@/services/application.service";
 
 interface ApplyJobFormProps {
   jobId: string;
+  onSuccess?: () => void;
 }
 
-export default function ApplyJobForm({ jobId }: ApplyJobFormProps) {
+export default function ApplyJobForm({ jobId, onSuccess }: ApplyJobFormProps) {
   const [resume, setResume] = useState("");
   const [coverLetter, setCoverLetter] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,6 +28,7 @@ export default function ApplyJobForm({ jobId }: ApplyJobFormProps) {
           coverLetter: coverLetter.trim(),
         }),
       });
+      onSuccess?.();
 
       setSuccess(true);
     } catch (error) {

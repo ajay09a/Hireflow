@@ -40,3 +40,13 @@ export type UpdateApplicationStatus = Exclude<
   ApplicationStatus,
   "applied"
 >;
+
+export interface ApplicationStatusResponse {
+  success: boolean;
+  hasApplied: boolean;
+  data: {
+    _id: string;
+    status: ApplicationStatus;
+    appliedAt: string;
+  } | null;
+}

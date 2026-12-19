@@ -6,7 +6,7 @@ import Link from "next/link";
 import { getJobById } from "@/services/job.service";
 import type { Job } from "@/types/job.types";
 import { useAuth } from "@/hooks/useAuth";
-import ApplyJobForm from "@/components/ApplyJobForm";
+import JobApplicationSection from "@/components/JobApplicationSection";
 
 function JobDetailsContent() {
   const { id } = useParams<{ id: string }>();
@@ -130,7 +130,10 @@ function JobDetailsContent() {
                 Login to Apply
                 </Link>
             ) : user.role === "candidate" ? (
-                <ApplyJobForm key={job._id} jobId={job._id} />
+                <JobApplicationSection
+                    key={`${user.id}-${job._id}`}
+                    jobId={job._id}
+                />
             ) : (
                 <p className="text-gray-500">
                 Only candidates can apply for jobs.

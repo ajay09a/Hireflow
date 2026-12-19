@@ -5,6 +5,7 @@ import type {
   MyApplication,
   JobApplicant,
   UpdateApplicationStatus,
+  ApplicationStatusResponse,
 } from "@/types/application.types";
 
 export const applyForJob = (
@@ -50,5 +51,11 @@ export const updateApplicationStatus = (
       method: "PATCH",
       body: JSON.stringify({ status }),
     }
+  );
+};
+
+export const getApplicationByJob = (jobId: string) => {
+  return apiRequest<ApplicationStatusResponse>(
+    `/applications/jobs/${jobId}/status`
   );
 };
