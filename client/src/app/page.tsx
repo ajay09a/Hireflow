@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HomeCTA from "@/components/HomeCTA";
 
 export default function Home() {
   return (
@@ -33,12 +34,9 @@ export default function Home() {
             Explore Jobs
           </Link>
 
-          <Link
-            href="/register"
+          <HomeCTA
             className="rounded-lg border border-border px-8 py-3.5 font-semibold transition-colors hover:border-primary hover:text-primary"
-          >
-            Get Started
-          </Link>
+          />
         </div>
       </section>
 
@@ -113,12 +111,9 @@ export default function Home() {
               Explore Jobs
             </Link>
 
-            <Link
-              href="/register"
+            <HomeCTA
               className="text-sm text-muted transition-colors hover:text-primary"
-            >
-              Get Started
-            </Link>
+            />
           </div>
         </div>
       </footer>

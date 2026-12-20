@@ -5,8 +5,9 @@ import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { register } from "@/services/auth.service";
+import GuestRoute from "@/components/GuestRoute";
 
-export default function RegisterPage() {
+function RegisterContent() {
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -134,5 +135,13 @@ export default function RegisterPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <GuestRoute>
+      <RegisterContent />
+    </GuestRoute>
   );
 }

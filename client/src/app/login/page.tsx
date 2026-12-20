@@ -5,8 +5,9 @@ import type { FormEvent } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import GuestRoute from "@/components/GuestRoute";
 
-export default function LoginPage() {
+function LoginContent() {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -123,5 +124,13 @@ export default function LoginPage() {
 
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <GuestRoute>
+      <LoginContent />
+    </GuestRoute>
   );
 }
