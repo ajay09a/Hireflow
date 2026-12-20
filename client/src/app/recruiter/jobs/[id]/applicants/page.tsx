@@ -16,11 +16,11 @@ import type {
 } from "@/types/application.types";
 
 const statusColors: Record<ApplicationStatus, string> = {
-  applied: "bg-gray-100 text-gray-700",
-  reviewing: "bg-blue-100 text-blue-700",
-  shortlisted: "bg-yellow-100 text-yellow-700",
-  rejected: "bg-red-100 text-red-700",
-  hired: "bg-green-100 text-green-700",
+  applied: "bg-blue-500/10 text-blue-400",
+  reviewing: "bg-yellow-500/10 text-yellow-400",
+  shortlisted: "bg-primary/10 text-primary",
+  rejected: "bg-red-500/10 text-red-400",
+  hired: "bg-green-500/10 text-green-400",
 };
 
 function ApplicantsContent() {
@@ -111,62 +111,91 @@ function ApplicantsContent() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900">
+    <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-5xl px-6 py-10">
         <Link
           href="/recruiter/dashboard"
-          className="text-blue-600"
+           className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-primary"
         >
-          ← Back to Dashboard
+          <span aria-hidden="true">←</span> Back to Dashboard
         </Link>
 
-        <h1 className="mt-6 text-3xl font-bold">
-          Job Applicants
+        <h1 className="mt-6 text-3xl font-bold tracking-tight md:text-4xl">
+          Job <span className="text-primary">Applicants</span>
         </h1>
 
-        {loading && <p className="mt-6">Loading applicants...</p>}
+        {loading && (
+            <div
+                role="status"
+                className="flex items-center justify-center gap-3 py-20"
+            >
+                <span
+                aria-hidden="true"
+                className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-primary"
+                />
+                <p className="text-sm text-muted">
+                    Loading applicants...
+                </p>
+            </div>
+        )}
 
         {error && (
-          <p role="alert" className="mt-6 text-red-600">
+          <p role="alert" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-5 text-sm text-red-400">
             {error}
           </p>
         )}
 
         {!loading && !error && (
           <>
-            <p className="mt-2 text-gray-600">
-              {jobTitle} · {applicants.length} applicants
-            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
+                <p className="break-words text-lg font-medium text-muted">
+                    {jobTitle}
+                </p>
+
+                <span className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium">
+                    <span className="font-bold text-primary">
+                    {applicants.length}
+                    </span>{" "}
+                    {applicants.length === 1 ? "Applicant" : "Applicants"}
+                </span>
+            </div>
 
             {statusError && (
-              <p role="alert" className="mt-4 text-red-600">
+              <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
                 {statusError}
               </p>
             )}
 
             {applicants.length === 0 && (
-              <div className="mt-6 rounded-xl border bg-white p-8 text-center">
-                No applications received yet.
-              </div>
+              <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
+                <h2 className="text-xl font-semibold">
+                    No applicants yet
+                </h2>
+
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+                    Applications will appear here when candidates
+                    apply for this position.
+                </p>
+            </div>
             )}
 
-            <div className="mt-6 space-y-4">
+            <div className="mt-6 space-y-6">
               {applicants.map((applicant) => (
                 <article
                   key={applicant._id}
-                  className="rounded-xl border bg-white p-6"
+                  className="rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-primary/50"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-xl font-semibold">
+                      <h2 className="break-words text-xl font-semibold">
                         {applicant.candidate?.name || "Unavailable candidate"}
                       </h2>
 
-                      <p className="text-gray-600">
+                      <p className="mt-1 break-all text-sm text-muted">
                         {applicant.candidate?.email}
                       </p>
 
-                      <p className="mt-2 text-sm text-gray-500">
+                      <p className="mt-3 text-xs text-muted">
                         Applied on{" "}
                         {new Date(
                           applicant.appliedAt
@@ -175,16 +204,16 @@ function ApplicantsContent() {
                     </div>
 
                     <span
-                      className={`rounded-full px-4 py-2 text-sm font-medium capitalize ${
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
                         statusColors[applicant.status]
-                      }`}
+                        }`}
                     >
                       {applicant.status}
                     </span>
                   </div>
 
-                  <div className="mt-5">
-                    <h3 className="font-medium">Resume</h3>
+                  <div className="mt-6 border-t border-border pt-5">
+                    <h3 className="mb-2 text-sm font-semibold">Resume</h3>
 
                     {applicant.resume &&
                     /^https?:\/\//i.test(applicant.resume) ? (
@@ -192,29 +221,29 @@ function ApplicantsContent() {
                         href={applicant.resume}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600"
+                        className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
                       >
-                        View Resume
+                        View Resume <span aria-hidden="true">↗</span>
                       </a>
                     ) : (
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-muted">
                         No accessible resume provided.
                       </p>
                     )}
                   </div>
 
                   <div className="mt-5">
-                    <h3 className="font-medium">Cover Letter</h3>
+                    <h3 className="text-sm font-semibold">Cover Letter</h3>
 
-                    <p className="mt-2 whitespace-pre-wrap break-words text-gray-600">
+                    <p className="mt-3 whitespace-pre-wrap break-words rounded-lg border border-border bg-background p-4 text-sm leading-relaxed text-muted">
                       {applicant.coverLetter || "Not provided"}
                     </p>
                   </div>
 
-                  <div className="mt-5">
+                  <div className="mt-6 border-t border-border pt-5">
                     <label
                       htmlFor={`status-${applicant._id}`}
-                      className="mb-2 block font-medium"
+                      className="mb-2 block text-sm font-medium"
                     >
                       Application Status
                     </label>
@@ -229,7 +258,7 @@ function ApplicantsContent() {
                           e.target.value as UpdateApplicationStatus
                         )
                       }
-                      className="rounded-lg border p-2 capitalize disabled:opacity-50"
+                      className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm capitalize text-foreground transition-colors focus:border-primary focus:outline-none disabled:opacity-50 sm:w-56"
                     >
                       <option value="applied" disabled>
                         Applied
@@ -241,7 +270,7 @@ function ApplicantsContent() {
                     </select>
 
                     {updatingId === applicant._id && (
-                      <p className="mt-2 text-sm text-gray-500">
+                      <p role="status" className="mt-2 text-xs text-muted">
                         Updating status...
                       </p>
                     )}
@@ -259,7 +288,7 @@ function ApplicantsContent() {
 export default function ApplicantsPage() {
   return (
     <ProtectedRoute allowedRoles={["recruiter"]}>
-      <Suspense fallback={<p className="p-8">Loading...</p>}>
+      <Suspense fallback={<p role="status" className="p-8 text-center text-sm text-muted">Loading applicants...</p>}>
         <ApplicantsContent />
       </Suspense>
     </ProtectedRoute>

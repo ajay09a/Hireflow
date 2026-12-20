@@ -11,11 +11,11 @@ import type {
 } from "@/types/application.types";
 
 const statusColors: Record<ApplicationStatus, string> = {
-  applied: "bg-blue-100 text-blue-700",
-  reviewing: "bg-yellow-100 text-yellow-700",
-  shortlisted: "bg-purple-100 text-purple-700",
-  rejected: "bg-red-100 text-red-700",
-  hired: "bg-green-100 text-green-700",
+  applied: "bg-blue-500/10 text-blue-400",
+  reviewing: "bg-yellow-500/10 text-yellow-400",
+  shortlisted: "bg-primary/10 text-primary",
+  rejected: "bg-red-500/10 text-red-400",
+  hired: "bg-green-500/10 text-green-400",
 };
 
 function CandidateDashboardContent() {
@@ -61,66 +61,106 @@ function CandidateDashboardContent() {
     {
       label: "Total Applications",
       count: applications.length,
+      color: "text-primary",
     },
     {
       label: "Shortlisted",
       count: applications.filter(
         (app) => app.status === "shortlisted"
       ).length,
+      color: "text-primary",
     },
     {
       label: "Hired",
       count: applications.filter(
         (app) => app.status === "hired"
       ).length,
+      color: "text-green-400",
     },
   ];
 
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900">
+    <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-6 py-10">
-        <h1 className="text-3xl font-bold">
-          Welcome, {user?.name}
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+          Welcome,{" "}
+          <span className="text-primary">{user?.name}</span>
         </h1>
 
-        <p className="mt-2 text-gray-600">
+        <p className="mt-3 text-muted">
           Manage and track your job applications.
         </p>
 
-        {loading && <p className="mt-8">Loading applications...</p>}
+        {loading && (
+          <div
+            role="status"
+            className="flex items-center justify-center gap-3 py-20"
+          >
+            <span
+              aria-hidden="true"
+              className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-primary"
+            />
+            <p className="text-sm text-muted">
+              Loading applications...
+            </p>
+          </div>
+        )}
 
         {error && (
-          <p className="mt-8 text-red-600">{error}</p>
+          <div
+            role="alert"
+            className="mt-8 rounded-xl border border-red-500/30 bg-red-500/10 p-5 text-sm text-red-400"
+          >
+            {error}
+          </div>
         )}
 
         {!loading && !error && (
           <>
-            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            <div className="mt-8 grid gap-6 sm:grid-cols-3">
               {stats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-xl border bg-white p-6"
+                  className="rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-primary/50"
                 >
-                  <p className="text-gray-600">{stat.label}</p>
+                  <p className="text-sm font-medium text-muted">{stat.label}</p>
 
-                  <p className="mt-2 text-3xl font-bold">
+                  <p className={`mt-3 text-4xl font-bold tracking-tight ${stat.color}`}>
                     {stat.count}
                   </p>
                 </div>
               ))}
             </div>
 
-            <h2 className="mt-10 text-2xl font-semibold">
-              My Applications
-            </h2>
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+              <h2 className="text-2xl font-semibold tracking-tight">
+                My Applications
+              </h2>
+              {applications.length > 0 && (
+                <Link
+                  href="/jobs"
+                  className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                >
+                  Explore Jobs
+                </Link>
+              )}
+            </div>
 
             {applications.length === 0 && (
-              <div className="mt-4 rounded-xl border bg-white p-8 text-center">
-                <p>You haven't applied for any jobs yet.</p>
+              <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
+                <h3 className="text-xl font-semibold">
+                  No applications yet
+                </h3>
+
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+                  Your job applications will appear here once you
+                  apply for a position. Explore available jobs and
+                  take the next step in your career.
+                </p>
 
                 <Link
                   href="/jobs"
-                  className="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2 text-white"
+                  className="mt-6 inline-block rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
                 >
                   Explore Jobs
                 </Link>
@@ -131,18 +171,18 @@ function CandidateDashboardContent() {
               {applications.map((application) => (
                 <article
                   key={application._id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-white p-6"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-primary/50"
                 >
                   <div>
-                    <h3 className="text-lg font-semibold">
+                    <h3 className="break-words text-lg font-semibold">
                       {application.job?.title || "Job unavailable"}
                     </h3>
 
-                    <p className="text-gray-600">
+                    <p className="mt-1 text-sm text-muted">
                       {application.job?.company}
                     </p>
 
-                    <p className="mt-2 text-sm text-gray-500">
+                    <p className="mt-3 text-xs text-muted">
                       Applied on{" "}
                       {new Date(
                         application.appliedAt
@@ -152,15 +192,15 @@ function CandidateDashboardContent() {
                     {application.job?.status === "open" && (
                       <Link
                         href={`/jobs/${application.job._id}`}
-                        className="mt-2 inline-block text-sm text-blue-600"
+                        className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                       >
-                        View Job
+                        View Job <span aria-hidden="true">→</span>
                       </Link>
                     )}
                   </div>
 
                   <span
-                    className={`rounded-full px-4 py-2 text-sm font-medium capitalize ${statusColors[application.status]}`}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${statusColors[application.status]}`}
                   >
                     {application.status}
                   </span>

@@ -53,50 +53,50 @@ function JobDetailsContent() {
   }, [id]);
 
   if (loading) {
-    return <p className="p-8">Loading job...</p>;
+    return <p className="p-8 text-center text-sm text-muted">Loading job...</p>;
   }
 
   if (error || !job) {
     return (
-      <p className="p-8 text-red-600">
+      <p className="p-8 text-center text-sm text-red-400">
         {error || "Job not found"}
       </p>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900">
+    <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-4xl px-6 py-10">
-        <Link href="/jobs" className="text-blue-600">
+        <Link href="/jobs" className="inline-flex items-center text-sm font-medium text-muted transition-colors hover:text-primary">
           ← Back to Jobs
         </Link>
 
-        <article className="mt-6 rounded-xl border bg-white p-8">
-          <h1 className="text-3xl font-bold">
+        <article className="mt-6 rounded-2xl border border-border bg-surface p-6 md:p-8">
+          <h1 className="break-words text-3xl font-bold tracking-tight md:text-4xl">
             {job.title}
           </h1>
 
-          <p className="mt-2 text-xl text-gray-600">
+          <p className="mt-2 text-lg text-muted">
             {job.company}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-4 text-gray-600">
+          <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-muted">
             <span>{job.location}</span>
-            <span className="capitalize">
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium capitalize text-primary">
               {job.employmentType}
             </span>
-            <span>
+            <span className="font-semibold text-primary">
               {job.salary || "Salary not disclosed"}
             </span>
           </div>
 
-          <hr className="my-6" />
+          <hr className="my-8 border-border" />
 
           <h2 className="text-xl font-semibold">
             Job Description
           </h2>
 
-          <p className="mt-3 whitespace-pre-wrap text-gray-600">
+          <p className="mt-4 whitespace-pre-wrap break-words leading-relaxed text-muted">
             {job.description}
           </p>
 
@@ -108,24 +108,24 @@ function JobDetailsContent() {
             {job.skills.map((skill, index) => (
               <span
                 key={`${skill}-${index}`}
-                className="rounded-full bg-blue-50 px-3 py-1 text-blue-700"
+                className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium text-muted"
               >
                 {skill}
               </span>
             ))}
           </div>
 
-          <p className="mt-6 text-sm text-gray-500">
+          <p className="mt-8 text-sm text-muted">
             Posted on{" "}
             {new Date(job.createdAt).toLocaleDateString("en-IN")}
           </p>
 
-          <hr className="my-6" />
+          <hr className="my-8 border-border" />
             {!authLoading && (
             !user ? (
                 <Link
                 href="/login"
-                className="inline-block rounded-lg bg-blue-600 px-6 py-3 text-white"
+                className="inline-block rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
                 >
                 Login to Apply
                 </Link>
@@ -135,7 +135,7 @@ function JobDetailsContent() {
                     jobId={job._id}
                 />
             ) : (
-                <p className="text-gray-500">
+                <p className="text-sm text-muted">
                 Only candidates can apply for jobs.
                 </p>
             )
@@ -149,7 +149,7 @@ function JobDetailsContent() {
 
 export default function JobDetailsPage() {
   return (
-    <Suspense fallback={<p className="p-8">Loading job...</p>}>
+    <Suspense fallback={<p className="p-8 text-center text-sm text-muted">Loading job...</p>}>
       <JobDetailsContent />
     </Suspense>
   );

@@ -7,6 +7,14 @@ import type {
   ApplicationStatusResponse,
 } from "@/types/application.types";
 
+const statusStyles = {
+  applied: "bg-blue-500/10 text-blue-400",
+  reviewing: "bg-yellow-500/10 text-yellow-400",
+  shortlisted: "bg-primary/10 text-primary",
+  hired: "bg-green-500/10 text-green-400",
+  rejected: "bg-red-500/10 text-red-400",
+};
+
 interface JobApplicationSectionProps {
   jobId: string;
 }
@@ -61,20 +69,31 @@ export default function JobApplicationSection({
   };
 
   if (loading) {
-    return <p>Checking application status...</p>;
+    return (
+        <div
+        role="status"
+        className="flex items-center gap-3 py-6 text-sm text-muted"
+        >
+        <span
+            aria-hidden="true"
+            className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary"
+        />
+        Checking application status...
+        </div>
+    );
   }
 
   if (error) {
     return (
-      <div>
-        <p role="alert" className="text-red-600">
+      <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-5">
+        <p role="alert" className="text-sm text-red-400">
           {error}
         </p>
 
         <button
           type="button"
           onClick={refreshApplication}
-          className="mt-2 text-blue-600"
+          className="mt-4 rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
         >
           Try Again
         </button>
@@ -84,23 +103,28 @@ export default function JobApplicationSection({
 
   if (application?.hasApplied && application.data) {
     return (
-      <div className="rounded-xl border border-green-200 bg-green-50 p-6">
-        <h3 className="text-xl font-semibold text-green-700">
-          Already Applied
+      <div className="rounded-2xl border border-border bg-background p-6">
+        <h3 className="text-xl font-semibold text-primary">
+          Application submitted
         </h3>
 
-        <p className="mt-2 text-gray-600">
+        <p className="mt-2 text-sm text-muted">
           You have successfully applied for this job.
         </p>
 
-        <p className="mt-4">
-          Current Status:{" "}
-          <span className="font-semibold capitalize">
-            {application.data.status}
-          </span>
-        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+            <span className="text-sm text-muted">
+                Current Status
+            </span>
+            <span className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
+                statusStyles[application.data.status]
+            }`}>
+                {application.data.status}
+            </span>
+            
+        </div>
 
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-4 text-sm text-muted">
           Applied on{" "}
           {new Date(
             application.data.appliedAt

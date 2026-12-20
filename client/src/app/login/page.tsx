@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -16,7 +17,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
+    if (loading) return;
     setLoading(true);
     setError("");
 
@@ -35,18 +36,31 @@ export default function LoginPage() {
         setLoading(false);
     }
   };
+
+  const inputClass =
+  "w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted transition-colors focus:border-primary focus:outline-none";
     
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-md">
-        <h1 className="mb-6 text-center text-2xl font-bold text-gray-900">
-          Login to HireFlow
-        </h1>
+    <main className="flex min-h-[calc(100dvh-72px)] items-center justify-center bg-background px-6 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 md:p-8">
+        <div className="mb-8 text-center">
+          <Link href="/" className="text-2xl font-bold tracking-tight">
+            HireFlow<span className="text-primary">.</span>
+          </Link>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+          <h1 className="mt-6 text-3xl font-bold tracking-tight">
+            Welcome back
+          </h1>
+
+          <p className="mt-2 text-sm text-muted">
+            Sign in to continue your career journey.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="email" className="block text-gray-700">
+            <label htmlFor="email" className="mb-2 block text-sm font-medium">
               Email
             </label>
 
@@ -55,14 +69,15 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 p-3 text-gray-900"
+              className={inputClass}
+              autoComplete="email"
               placeholder="Enter your email"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-gray-700">
+            <label htmlFor="password" className="mb-2 block text-sm font-medium">
               Password
             </label>
 
@@ -71,24 +86,41 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 p-3 text-gray-900"
+              className={inputClass}
               placeholder="Enter your password"
+              autoComplete="current-password"
               required
             />
           </div>
 
           {error && (
-            <p className="text-sm text-red-600">{error}</p>
+            <p
+              role="alert"
+              className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400"
+            >
+              {error}
+            </p>
             )}
 
             <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 p-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="w-full rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors enabled:hover:bg-primary-hover disabled:opacity-50"
             >
-            {loading ? "Logging in..." : "Login"}
+            {loading ? "Signing in..." : "Sign In"}
             </button>
         </form>
+
+        <p className="mt-6 border-t border-border pt-6 text-center text-sm text-muted">
+          Don't have an account?{" "}
+          <Link
+            href="/register"
+            className="font-semibold text-primary hover:underline"
+          >
+            Register
+          </Link>
+        </p>
+
       </div>
     </main>
   );

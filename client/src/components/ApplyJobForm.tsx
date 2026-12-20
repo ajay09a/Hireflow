@@ -18,6 +18,7 @@ export default function ApplyJobForm({ jobId, onSuccess }: ApplyJobFormProps) {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if(loading) return;
     setLoading(true);
     setError("");
 
@@ -44,18 +45,25 @@ export default function ApplyJobForm({ jobId, onSuccess }: ApplyJobFormProps) {
 
   if (success) {
     return (
-      <p className="mt-6 rounded-lg bg-green-50 p-4 text-green-700">
+      <p role="status" className="mt-6 rounded-lg border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-400">
         Application submitted successfully!
       </p>
     );
   }
 
+  const inputClass =
+  "w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted transition-colors focus:border-primary focus:outline-none";
+
   return (
-    <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-      <h2 className="text-xl font-semibold">Apply for this job</h2>
+    <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+      <h2 className="text-2xl font-semibold tracking-tight">Apply for this position</h2>
+
+      <p className="text-sm text-muted">
+        Share your resume and introduce yourself to the recruiter.
+      </p>
 
       <div>
-        <label htmlFor="resume" className="mb-2 block font-medium">
+        <label htmlFor="resume" className="mb-2 block text-sm font-medium">
           Resume URL (optional)
         </label>
 
@@ -65,12 +73,12 @@ export default function ApplyJobForm({ jobId, onSuccess }: ApplyJobFormProps) {
           value={resume}
           onChange={(e) => setResume(e.target.value)}
           placeholder="https://example.com/resume.pdf"
-          className="w-full rounded-lg border p-3"
+          className={inputClass}
         />
       </div>
 
       <div>
-        <label htmlFor="coverLetter" className="mb-2 block font-medium">
+        <label htmlFor="coverLetter" className="mb-2 block text-sm font-medium">
           Cover Letter (optional)
         </label>
 
@@ -81,20 +89,20 @@ export default function ApplyJobForm({ jobId, onSuccess }: ApplyJobFormProps) {
           placeholder="Tell us why you are a good fit..."
           rows={5}
           maxLength={2000}
-          className="w-full rounded-lg border p-3"
+          className={`${inputClass} resize-y`}
         />
 
-        <p className="text-right text-sm text-gray-500">
+        <p className="mt-2 text-right text-xs text-muted">
           {coverLetter.length}/2000
         </p>
       </div>
 
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">{error}</p>}
 
       <button
         type="submit"
         disabled={loading}
-        className="rounded-lg bg-blue-600 px-6 py-3 text-white disabled:opacity-50"
+        className="w-full rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors enabled:hover:bg-primary-hover disabled:opacity-50 sm:w-auto"
       >
         {loading ? "Submitting..." : "Submit Application"}
       </button>

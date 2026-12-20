@@ -41,6 +41,7 @@ export default function JobForm({
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError("");
 
@@ -68,12 +69,15 @@ export default function JobForm({
     }
   };
 
-  const inputClass = "w-full rounded-lg border p-3";
+  const inputClass =
+  "w-full rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted transition-colors focus:border-primary focus:outline-none";
+
+  const labelClass = "mb-2 block text-sm font-medium text-foreground";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div>
-        <label htmlFor="title" className="mb-2 block font-medium">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="md:col-span-2">
+        <label htmlFor="title" className={labelClass}>
           Job Title
         </label>
         <input
@@ -81,12 +85,13 @@ export default function JobForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className={inputClass}
+          placeholder="Backend Developer"
           required
         />
       </div>
 
       <div>
-        <label htmlFor="company" className="mb-2 block font-medium">
+        <label htmlFor="company" className={labelClass}>
           Company
         </label>
         <input
@@ -94,12 +99,13 @@ export default function JobForm({
           value={company}
           onChange={(e) => setCompany(e.target.value)}
           className={inputClass}
+          placeholder="	Company name"
           required
         />
       </div>
 
       <div>
-        <label htmlFor="location" className="mb-2 block font-medium">
+        <label htmlFor="location" className={labelClass}>
           Location
         </label>
         <input
@@ -107,12 +113,13 @@ export default function JobForm({
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           className={inputClass}
+          placeholder="Gurugram, India"
           required
         />
       </div>
 
       <div>
-        <label htmlFor="employmentType" className="mb-2 block font-medium">
+        <label htmlFor="employmentType" className={labelClass}>
           Employment Type
         </label>
         <select
@@ -131,7 +138,7 @@ export default function JobForm({
       </div>
 
       <div>
-        <label htmlFor="salary" className="mb-2 block font-medium">
+        <label htmlFor="salary" className={labelClass}>
           Salary (optional)
         </label>
         <input
@@ -143,8 +150,8 @@ export default function JobForm({
         />
       </div>
 
-      <div>
-        <label htmlFor="skills" className="mb-2 block font-medium">
+      <div className="md:col-span-2">
+        <label htmlFor="skills" className={labelClass}>
           Required Skills (optional)
         </label>
         <input
@@ -154,13 +161,13 @@ export default function JobForm({
           placeholder="Node.js, Express, MongoDB"
           className={inputClass}
         />
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-2 text-xs text-muted">
           Separate skills using commas.
         </p>
       </div>
 
-      <div>
-        <label htmlFor="description" className="mb-2 block font-medium">
+      <div className="md:col-span-2">
+        <label htmlFor="description" className={labelClass}>
           Job Description
         </label>
         <textarea
@@ -168,27 +175,33 @@ export default function JobForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={6}
-          className={inputClass}
+          className={`${inputClass} resize-y`}
+          placeholder="Describe the responsibilities, requirements and benefits..."
           required
         />
       </div>
 
       {error && (
-        <p className="text-red-600">{error}</p>
+        <p 
+            role="alert"
+            className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400 md:col-span-2"
+        >
+            {error}
+        </p>
       )}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row md:col-span-2">
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-blue-600 px-6 py-3 text-white disabled:opacity-50"
+          className="rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors enabled:hover:bg-primary-hover disabled:opacity-50"
         >
           {loading ? "Saving..." : submitLabel}
         </button>
 
         <Link
           href="/recruiter/dashboard"
-          className="rounded-lg border px-6 py-3"
+          className="rounded-lg border border-border px-6 py-3 text-center text-sm font-medium text-muted transition-colors hover:border-primary hover:text-primary"
         >
           Cancel
         </Link>

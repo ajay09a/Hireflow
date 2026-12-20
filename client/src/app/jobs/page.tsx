@@ -76,14 +76,17 @@ export default function JobsPage() {
     setCurrentPage(1);
   };
 
+  const inputClass =
+  "w-full min-w-0 flex-1 rounded-lg border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted transition-colors focus:border-primary focus:outline-none";
+
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900">
+    <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-6 py-10">
-        <h1 className="text-3xl font-bold">
-          Explore Jobs
+        <h1 className="text-3xl font-bold tracking-tight md:text-5xl">
+          Explore <span className="text-primary">opportunities.</span>
         </h1>
 
-        <p className="mt-2 text-gray-600">
+        <p className="mt-3 text-muted">
           Discover your next career opportunity.
         </p>
 
@@ -92,14 +95,14 @@ export default function JobsPage() {
                 e.preventDefault();
                 handleSearch();
             }}
-            className="mt-6 flex flex-wrap gap-3 rounded-xl border bg-white p-4"
+            className="mt-8 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 lg:flex-row"
         >
             <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Job title or company"
                 aria-label="Job title or company"
-                className="flex-1 rounded-lg border p-3"
+                className={inputClass}
             />
 
             <input
@@ -107,7 +110,7 @@ export default function JobsPage() {
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="Location"
                 aria-label="Location"
-                className="flex-1 rounded-lg border p-3"
+                className={inputClass}
             />
 
             <select
@@ -116,7 +119,7 @@ export default function JobsPage() {
                 onChange={(e) =>
                 setEmploymentType(e.target.value as EmploymentType | "")
                 }
-                className="rounded-lg border p-3"
+                className={inputClass}
             >
                 <option value="">All job types</option>
                 <option value="full-time">Full-time</option>
@@ -127,7 +130,7 @@ export default function JobsPage() {
 
             <button
                 type="submit"
-                className="rounded-lg bg-blue-600 px-6 py-3 text-white"
+                className="rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
             >
                 Search
             </button>
@@ -135,56 +138,83 @@ export default function JobsPage() {
             <button
                 type="button"
                 onClick={handleReset}
-                className="rounded-lg border px-6 py-3"
+                className="rounded-lg border border-border px-6 py-3 text-sm font-medium text-muted transition-colors hover:border-primary hover:text-primary"
             >
                 Reset
             </button>
         </form>
 
         {loading && (
-          <p className="mt-8">Loading jobs...</p>
+            <div role="status" className="flex items-center justify-center gap-3 py-16 text-muted">
+                <span
+                aria-hidden="true"
+                className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-primary"
+                />
+                Loading jobs...
+            </div>
         )}
 
         {error && (
-          <p className="mt-8 text-red-600">{error}</p>
+            <div
+                role="alert"
+                className="mt-8 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400"
+            >
+                {error}
+            </div>
         )}
 
         {!loading && !error && jobs.length === 0 && (
-          <p className="mt-8 text-gray-600">
-            No jobs found.
-          </p>
+            <div className="mt-8 rounded-2xl border border-dashed border-border bg-surface px-6 py-16 text-center">
+                <h2 className="text-xl font-semibold">
+                No jobs found
+                </h2>
+
+                <p className="mt-2 text-sm text-muted">
+                Try adjusting your search or filters.
+                </p>
+
+                <button
+                type="button"
+                onClick={handleReset}
+                className="mt-6 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+                >
+                Clear Filters
+                </button>
+            </div>
         )}
 
         {!loading && !error && (
-            <p className="mt-6 text-sm text-gray-600">
+            <p className="mt-8 text-sm font-medium text-muted">
                 {totalJobs} jobs found
             </p>
         )}
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {jobs.map((job) => (
-            <JobCard key={job._id} job={job} />
-          ))}
-        </div>
+        {!loading && !error && jobs.length > 0 && (
+            <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {jobs.map((job) => (
+                    <JobCard key={job._id} job={job} />
+                ))}
+            </div>
+        )}
 
         {!loading && !error && totalPages > 1 && (
             <div className="mt-8 flex items-center justify-center gap-4">
                 <button
                 onClick={() => setCurrentPage((prev) => prev - 1)}
                 disabled={currentPage <= 1}
-                className="rounded-lg border px-4 py-2 disabled:opacity-50"
+                className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium transition-colors enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-40"
                 >
                 Previous
                 </button>
 
-                <span className="text-sm text-gray-600">
+                <span className="text-sm font-medium text-muted">
                 Page {currentPage} of {totalPages}
                 </span>
 
                 <button
                 onClick={() => setCurrentPage((prev) => prev + 1)}
                 disabled={currentPage >= totalPages}
-                className="rounded-lg border px-4 py-2 disabled:opacity-50"
+                className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium transition-colors enabled:hover:border-primary enabled:hover:text-primary disabled:opacity-40"
                 >
                 Next
                 </button>
