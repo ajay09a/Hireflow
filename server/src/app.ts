@@ -12,6 +12,7 @@ import AppError from "./utils/AppError.js";
 import cookieParser from "cookie-parser";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
+import { env } from "./config/env.js";
 
 
 const app = express();
@@ -19,7 +20,7 @@ app.use(helmet());
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    origin: env.CLIENT_URL,
     credentials: true,
   })
 );

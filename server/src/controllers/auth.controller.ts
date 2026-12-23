@@ -3,6 +3,7 @@ import { registerService } from "../services/auth.service.js";
 import { registerSchema } from "../validations/auth.validation.js";
 import { loginService, refreshTokenService, logoutService } from "../services/auth.service.js";
 import AppError from "../utils/AppError.js";
+import { refreshCookieOptions } from "../config/cookie.js";
 
 export const registerUser = async (
   req: Request,
@@ -47,11 +48,8 @@ export const loginUser = async (
     const { user, token, refreshToken }  = await loginService(req.body);
 
     res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      ...refreshCookieOptions,
       maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: "/api/auth",
     });
 
     res.status(200).json({
@@ -86,10 +84,7 @@ export const refresh = async (
     const result = await refreshTokenService(refreshToken);
 
     res.cookie("refreshToken", result.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/api/auth",
+      ...refreshCookieOptions,
       maxAge: Math.max(
         0,
         result.expiresAt.getTime() - Date.now()
@@ -125,12 +120,7 @@ export const logout = async (
       await logoutService(refreshToken);
     }
 
-    res.clearCookie("refreshToken", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/api/auth",
-    });
+    res.clearCookie("refreshToken", refreshCookieOptions);
 
     res.status(200).json({
       success: true,

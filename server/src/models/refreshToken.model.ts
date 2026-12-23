@@ -4,6 +4,8 @@ interface IRefreshToken extends Document {
   user: mongoose.Types.ObjectId;
   tokenHash: string;
   expiresAt: Date;
+  previousTokenHash?: string;
+  rotationGraceUntil?: Date;
 }
 
 const refreshTokenSchema = new Schema<IRefreshToken>(
@@ -18,6 +20,13 @@ const refreshTokenSchema = new Schema<IRefreshToken>(
       type: String,
       required: true,
       unique: true,
+    },
+    previousTokenHash: {
+      type: String,
+      index: true,
+    },
+    rotationGraceUntil: {
+      type: Date,
     },
     expiresAt: {
       type: Date,

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import AppError from "../utils/AppError.js";
+import { env } from "../config/env.js";
 
 interface TokenPayload {
   userId: string;
@@ -25,13 +26,7 @@ const protect = (
     throw new AppError("Authentication required", 401);
     }
 
-    const secret = process.env.JWT_SECRET;
-
-    if (!secret) {
-      throw new Error("JWT_SECRET is not configured");
-    }
-
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, env.JWT_SECRET);
 
     if (
     typeof decoded === "string" ||

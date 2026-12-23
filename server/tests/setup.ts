@@ -6,6 +6,9 @@ let mongoServer: MongoMemoryServer;
 
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "hireflow-test-secret-not-for-production";
+process.env.MONGODB_URI = "mongodb://127.0.0.1:27017/hireflow_test";
+process.env.CLIENT_URL = "http://localhost:3000";
+process.env.REFRESH_TOKEN_SECRET = "hireflow-refresh-test-secret-not-for-production";
 
 beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();

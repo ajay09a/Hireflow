@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { env } from "../config/env.js";
 
 interface TokenPayload {
   userId: string;
@@ -6,13 +7,7 @@ interface TokenPayload {
 }
 
 const generateToken = (payload: TokenPayload): string => {
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret) {
-    throw new Error("JWT_SECRET is not configured");
-  }
-
-  return jwt.sign(payload, secret, {
+  return jwt.sign(payload, env.JWT_SECRET, {
     expiresIn: "15m",
   });
 };
