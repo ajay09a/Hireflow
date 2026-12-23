@@ -84,9 +84,6 @@ export const AuthProvider = ({
   }, []);
 
   const login = async (data: LoginInput): Promise<User> => {
-    setIsLoading(true);
-
-    try {
       const response = await loginRequest(data);
       const { token, ...userData } = response.data;
 
@@ -94,9 +91,6 @@ export const AuthProvider = ({
 
       setUser(userData);
       return userData;
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   const logout = async(): Promise<void> => {
