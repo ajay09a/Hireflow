@@ -13,7 +13,7 @@ import cookieParser from "cookie-parser";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
 import { env } from "./config/env.js";
-
+import { csrfProtection } from "./middleware/csrf.middleware.js";
 
 const app = express();
 app.use(helmet());
@@ -62,7 +62,7 @@ app.use("/api", apiLimiter);
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
 
-app.use("/api/auth", authRouter);
+app.use("/api/auth", csrfProtection, authRouter);
 
 app.use("/api/users", userRouter);
 
