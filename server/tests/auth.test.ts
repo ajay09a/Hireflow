@@ -1,11 +1,45 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
+import RefreshToken from "../src/models/refreshToken.model.js";
 
 const testUser = {
   name: "Test Candidate",
   email: "candidate@example.com",
   password: "Test@12345",
+};
+
+const getRefreshCookie = (
+  response: request.Response
+): string => {
+  const cookies = response.headers["set-cookie"];
+
+  if (!Array.isArray(cookies)) {
+    throw new Error("Refresh cookie not found");
+  }
+
+  const cookie = cookies.find((value: string) =>
+    value.startsWith("refreshToken=")
+  );
+
+  if (!cookie) {
+    throw new Error("Refresh cookie not found");
+  }
+
+  return cookie.split(";")[0]!;
+};
+
+const loginAndGetCookie = async (): Promise<string> => {
+  const response = await request(app)
+    .post("/api/auth/login")
+    .send({
+      email: testUser.email,
+      password: testUser.password,
+    });
+
+  expect(response.status).toBe(200);
+
+  return getRefreshCookie(response);
 };
 
 describe("Authentication API", () => {
@@ -209,4 +243,110 @@ describe("Session management", () => {
 
     expect(response.status).toBe(403);
   });
+
+  it("should handle concurrent refresh requests", async () => {
+    const cookie = await loginAndGetCookie();
+
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        request(app)
+          .post("/api/auth/refresh")
+          .set("Cookie", cookie)
+      )
+    );
+
+    for (const response of responses) {
+      expect(response.status).toBe(200);
+    }
+
+    const cookies = responses.map(getRefreshCookie);
+
+    expect(new Set(cookies).size).toBe(1);
+    expect(cookies[0]).not.toBe(cookie);
+  });
+
+  it("should recover using the previous refresh token", async () => {
+    const originalCookie = await loginAndGetCookie();
+
+    const first = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", originalCookie);
+
+    expect(first.status).toBe(200);
+
+    const second = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", originalCookie);
+
+    expect(second.status).toBe(200);
+    expect(getRefreshCookie(second)).toBe(
+      getRefreshCookie(first)
+    );
+  });
+  
+  it("should not rotate again during the grace period", async () => {
+    const originalCookie = await loginAndGetCookie();
+
+    const first = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", originalCookie);
+
+    expect(first.status).toBe(200);
+
+    const rotatedCookie = getRefreshCookie(first);
+
+    const second = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", rotatedCookie);
+
+    expect(second.status).toBe(200);
+    expect(getRefreshCookie(second)).toBe(rotatedCookie);
+  });
+
+  it("should reject the previous token after the grace period", async () => {
+    const originalCookie = await loginAndGetCookie();
+
+    const first = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", originalCookie);
+
+    expect(first.status).toBe(200);
+
+    await RefreshToken.updateMany(
+      {},
+      {
+        rotationGraceUntil: new Date(Date.now() - 1000),
+      }
+    );
+
+    const response = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", originalCookie);
+
+    expect(response.status).toBe(401);
+  });
+
+  it("should invalidate the session when logging out with the previous token", async () => {
+    const originalCookie = await loginAndGetCookie();
+
+    const first = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", originalCookie);
+
+    expect(first.status).toBe(200);
+
+    const rotatedCookie = getRefreshCookie(first);
+
+    const logout = await request(app)
+      .post("/api/auth/logout")
+      .set("Cookie", originalCookie);
+
+    expect(logout.status).toBe(200);
+
+    const response = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", rotatedCookie);
+
+    expect(response.status).toBe(401);
+ });
 });
