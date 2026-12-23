@@ -16,20 +16,6 @@ import { env } from "./config/env.js";
 import { csrfProtection } from "./middleware/csrf.middleware.js";
 
 const app = express();
-
-app.use((req, res, next) => {
-  if (req.path === "/api/jobs") {
-    console.log("Proxy diagnostics:", {
-      ip: req.ip,
-      forwardedFor: req.get("x-forwarded-for"),
-      forwardedProto: req.get("x-forwarded-proto"),
-      remoteAddress: req.socket.remoteAddress,
-    });
-  }
-
-  next();
-});
-
 app.use(helmet());
 
 app.use(
